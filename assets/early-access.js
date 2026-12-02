@@ -1,54 +1,160 @@
-(() => {
-  'use strict';
-  const form = document.getElementById('access-form');
-  const status = document.getElementById('access-status');
-  const draft = document.getElementById('access-draft');
-  const recipient = 'bot@seitiate.com';
-  form.querySelector('button[type="submit"]').disabled = false;
-  const tiers = ['Starter', 'Pro', 'Max'];
-  const requested = new URLSearchParams(location.search).get('plan');
-  const selected = tiers.find(t => t.toLowerCase() === requested?.toLowerCase());
-  if (selected) form.elements.tier.value = selected;
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
-    if (!form.reportValidity()) return;
-    const name = form.elements.name.value.trim();
-    const email = form.elements.email.value.trim();
-    const tier = form.elements.tier.value;
-    const idea = form.elements.idea.value.trim();
-    if (!name || !tiers.includes(tier)) { status.textContent = 'Please enter your name and select a starting point.'; return; }
-    const subject = `Seitiate early access — ${tier}`;
-    const body = `Hello Seitiate,\n\nI’d like to request early access.\n\nName: ${name}\nEmail: ${email}\nInterested in: ${tier}\n\nWhat I have in mind:\n${idea || 'I would like to explore the possibilities.'}\n\nThank you,\n${name}`;
-    draft.value = `To: ${recipient}\nSubject: ${subject}\n\n${body}`;
-    const btn = form.querySelector('button[type="submit"]');
-    btn.disabled = true;
-    status.textContent = 'Submitting your request…';
-    let submitted = false;
-    try {
-      const cfgRes = await fetch('/assets/pulse-config.json', {cache: 'no-store', credentials: 'omit'});
-      const cfg = cfgRes.ok ? await cfgRes.json() : {};
-      if (cfg.service_url) {
-        const res = await fetch(new URL('/apply', cfg.service_url), {
-          method: 'POST',
-          headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({name, email, tier, idea}),
-          credentials: 'omit',
-          referrerPolicy: 'no-referrer'
-        });
-        submitted = res.ok;
+(function () {
+  "use strict";
+  var API_URL = "https://seitiate-plus-backend-424038820765.us-central1.run.app/api/v1/early-access/apply";
+
+  function bindEarlyAccessForm() {
+    var form = document.getElementById("early-access-form");
+    var statusEl = document.getElementById("access-status");
+    var submitBtn = document.getElementById("ea-submit");
+    if (!form || !statusEl || !submitBtn) return;
+    if (form.getAttribute("data-bound") === "1") return;
+
+    function showStatus(kind, text) {
+      statusEl.hidden = false;
+      statusEl.className = "access-status-box " + (kind === "error" ? "is-error" : "is-success");
+      statusEl.setAttribute("role", kind === "error" ? "alert" : "status");
+      statusEl.textContent = text;
+      if (typeof statusEl.scrollIntoView === "function") {
+        statusEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
-    } catch (_) {}
-    btn.disabled = false;
-    if (submitted) {
-      status.textContent = 'Thank you — your early-access request has been received. For further information, contact bot@seitiate.com.';
-    } else {
-      document.getElementById('access-fallback').hidden = false;
-      status.textContent = 'Your email draft is ready below — please send it from your email app to complete your request.';
-      location.href = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     }
-  });
-  document.getElementById('access-copy').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(draft.value); status.textContent = 'Request copied. Paste it into an email and send it to bot@seitiate.com.'; }
-    catch (_) { draft.focus(); draft.select(); status.textContent = 'Select and copy the prepared request below, then send it by email.'; }
-  });
+
+    function extractErrorMessage(data, fallback) {
+      if (!data || typeof data !== "object") return fallback;
+      var detail = data.detail;
+      if (typeof detail === "string" && detail.trim()) return detail.trim();
+      if (detail && typeof detail === "object" && typeof detail.message === "string" && detail.message.trim()) {
+        return detail.message.trim();
+      }
+      if (Array.isArray(detail) && detail.length && detail[0] && typeof detail[0].msg === "string") {
+        return detail[0].msg;
+      }
+      if (typeof data.message === "string" && data.message.trim()) return data.message.trim();
+      return fallback;
+    }
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      statusEl.hidden = true;
+
+      var nameEl = document.getElementById("ea-name");
+      var emailEl = document.getElementById("ea-email");
+      var orgEl = document.getElementById("ea-org");
+      var roleEl = document.getElementById("ea-role");
+      var productEl = document.getElementById("ea-product");
+      var useCaseEl = document.getElementById("ea-use-case");
+      var partnershipEl = document.getElementById("ea-partnership");
+
+      var displayName = (nameEl && nameEl.value ? nameEl.value : "").trim();
+      var email = (emailEl && emailEl.value ? emailEl.value : "").trim();
+      var organization = (orgEl && orgEl.value ? orgEl.value : "").trim();
+      var role = (roleEl && roleEl.value ? roleEl.value : "").trim();
+      var product = (productEl && productEl.value ? productEl.value : "video-workbench").trim();
+      var useCase = (useCaseEl && useCaseEl.value ? useCaseEl.value : "").trim();
+      var partnership = Boolean(partnershipEl && partnershipEl.checked);
+
+      if (!displayName) {
+        showStatus("error", "Please enter your name before submitting.");
+        if (nameEl) nameEl.focus();
+        return;
+      }
+      if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+        showStatus("error", "Please enter a valid email address.");
+        if (emailEl) emailEl.focus();
+        return;
+      }
+
+      var spaces = [product];
+      var checkedSpaces = form.querySelectorAll('input[name="extra_space"]:checked');
+      for (var i = 0; i < checkedSpaces.length; i++) {
+        var val = checkedSpaces[i].value;
+        if (spaces.indexOf(val) === -1) spaces.push(val);
+      }
+
+      var composedUseCase = useCase;
+      if (partnership) {
+        composedUseCase = composedUseCase
+          ? "[Partnership inquiry] " + composedUseCase
+          : "[Partnership inquiry]";
+      }
+
+      var payload = {
+        product: product,
+        display_name: displayName,
+        email: email,
+        organization: organization || null,
+        role: role || null,
+        use_case: composedUseCase || null,
+        metadata: {
+          source: "seitiate.com/early-access",
+          interested_spaces: spaces,
+          partnership_inquiry: partnership
+        }
+      };
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Submitting…";
+
+      fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(payload)
+      })
+        .then(function (resp) {
+          return resp.text().then(function (raw) {
+            var data = null;
+            try { data = raw ? JSON.parse(raw) : null; } catch (_e) { data = null; }
+            return { ok: resp.ok, status: resp.status, data: data };
+          });
+        })
+        .then(function (res) {
+          if (res.ok || res.status === 201) {
+            var refText = res.data && res.data.application_id
+              ? " Reference: " + String(res.data.application_id).slice(0, 8) + "."
+              : "";
+            form.reset();
+            showStatus(
+              "success",
+              "Application received — your request is now in our review queue." +
+                refText +
+                " Once approved, we’ll email your personal link to set your password and sign in at seitiate.app."
+            );
+            return;
+          }
+          if (res.status === 409) {
+            showStatus(
+              "success",
+              "We already have a pending application for that email and space. We’ll email your personal access link as soon as it’s approved."
+            );
+            return;
+          }
+          showStatus(
+            "error",
+            extractErrorMessage(
+              res.data,
+              "We could not submit your application right now (HTTP " + res.status + "). Please check your details and try again."
+            )
+          );
+        })
+        .catch(function () {
+          showStatus(
+            "error",
+            "We could not reach the application service right now. Please try again in a moment."
+          );
+        })
+        .finally(function () {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Apply for early access";
+        });
+    });
+
+    form.setAttribute("data-bound", "1");
+    window.__seitiateEarlyAccessBound = true;
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bindEarlyAccessForm);
+  } else {
+    bindEarlyAccessForm();
+  }
 })();
