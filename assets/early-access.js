@@ -1,6 +1,10 @@
 (function () {
   "use strict";
   var API_URL = "https://seitiate-plus-backend-424038820765.us-central1.run.app/api/v1/early-access/apply";
+  var STARTING_POINT_LABELS = {
+    create_publish: "Create & publish",
+    build_business: "Build & partner"
+  };
 
   function bindEarlyAccessForm() {
     var form = document.getElementById("early-access-form");
@@ -8,6 +12,16 @@
     var submitBtn = document.getElementById("ea-submit");
     if (!form || !statusEl || !submitBtn) return;
     if (form.getAttribute("data-bound") === "1") return;
+
+    // Support legacy ?plan= links gracefully without hardcoding app names.
+    var planParam = (new URLSearchParams(window.location.search).get("plan") || "").trim().toLowerCase();
+    if (planParam === "max" || planParam === "build" || planParam === "build_business" || planParam === "partner") {
+      var buildRadio = form.querySelector('input[name="starting_point"][value="build_business"]');
+      if (buildRadio) buildRadio.checked = true;
+    } else if (planParam === "pro" || planParam === "publish" || planParam === "create_publish") {
+      var publishRadio = form.querySelector('input[name="starting_point"][value="create_publish"]');
+      if (publishRadio) publishRadio.checked = true;
+    }
 
     function showStatus(kind, text) {
       statusEl.hidden = false;
@@ -41,17 +55,17 @@
       var emailEl = document.getElementById("ea-email");
       var orgEl = document.getElementById("ea-org");
       var roleEl = document.getElementById("ea-role");
-      var productEl = document.getElementById("ea-product");
       var useCaseEl = document.getElementById("ea-use-case");
       var partnershipEl = document.getElementById("ea-partnership");
+      var selectedRadio = form.querySelector('input[name="starting_point"]:checked');
 
       var displayName = (nameEl && nameEl.value ? nameEl.value : "").trim();
       var email = (emailEl && emailEl.value ? emailEl.value : "").trim();
       var organization = (orgEl && orgEl.value ? orgEl.value : "").trim();
       var role = (roleEl && roleEl.value ? roleEl.value : "").trim();
-      var product = (productEl && productEl.value ? productEl.value : "video-workbench").trim();
       var useCase = (useCaseEl && useCaseEl.value ? useCaseEl.value : "").trim();
       var partnership = Boolean(partnershipEl && partnershipEl.checked);
+      var startingPoint = selectedRadio && selectedRadio.value ? selectedRadio.value : "create_publish";
 
       if (!displayName) {
         showStatus("error", "Please enter your name before submitting.");
@@ -64,30 +78,20 @@
         return;
       }
 
-      var spaces = [product];
-      var checkedSpaces = form.querySelectorAll('input[name="extra_space"]:checked');
-      for (var i = 0; i < checkedSpaces.length; i++) {
-        var val = checkedSpaces[i].value;
-        if (spaces.indexOf(val) === -1) spaces.push(val);
-      }
-
-      var composedUseCase = useCase;
-      if (partnership) {
-        composedUseCase = composedUseCase
-          ? "[Partnership inquiry] " + composedUseCase
-          : "[Partnership inquiry]";
-      }
+      var tags = ["[Ladder: " + (STARTING_POINT_LABELS[startingPoint] || startingPoint) + "]"];
+      if (partnership) tags.push("[Partnership inquiry]");
+      var composedUseCase = useCase ? tags.join(" ") + " " + useCase : tags.join(" ");
 
       var payload = {
-        product: product,
+        product: "platform",
         display_name: displayName,
         email: email,
         organization: organization || null,
         role: role || null,
-        use_case: composedUseCase || null,
+        use_case: composedUseCase,
         metadata: {
           source: "seitiate.com/early-access",
-          interested_spaces: spaces,
+          starting_point: startingPoint,
           partnership_inquiry: partnership
         }
       };
@@ -124,7 +128,7 @@
           if (res.status === 409) {
             showStatus(
               "success",
-              "We already have a pending application for that email and space. We’ll email your personal access link as soon as it’s approved."
+              "We already have a pending application for that email. We’ll email your personal access link as soon as it’s approved."
             );
             return;
           }
@@ -144,10 +148,11 @@
         })
         .finally(function () {
           submitBtn.disabled = false;
-          submitBtn.textContent = "Apply for early access";
+          submitBtn.textContent = "Request early access ↗";
         });
     });
 
+    submitBtn.disabled = false;
     form.setAttribute("data-bound", "1");
     window.__seitiateEarlyAccessBound = true;
   }

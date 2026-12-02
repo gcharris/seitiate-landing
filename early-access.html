@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>Apply for early access — Seitiate</title>
-  <meta name="description" content="Seitiate is currently in invited beta. Apply directly on seitiate.com to request early access to personal workspaces, Video Workbench, Still Desk, or partnership discussions.">
+  <title>Request early access — Seitiate</title>
+  <meta name="description" content="Choose how you would like to participate in Seitiate: personal work on sakme.ai, collaboration and publishing, or building an independent business and partnership.">
   <link rel="stylesheet" href="/assets/site.css?v=vision1">
   <link rel="stylesheet" href="/assets/early-access.css">
   <style>
-    .access-fields select{display:block;width:100%;font:16px/1.5 var(--sans);border:1px solid var(--line);border-radius:0;background:transparent;color:var(--ink);padding:12px;margin:0 0 22px}
-    .access-fields select:focus{outline:2px solid var(--accent);outline-offset:2px}
-    .access-fieldset{border:0;padding:0;margin:0 0 22px}
-    .access-fieldset legend{font-size:13px;margin:0 0 10px;padding:0}
-    .access-check{display:flex!important;align-items:flex-start;gap:10px;font-size:14px;line-height:1.45;margin:0 0 10px!important;cursor:pointer}
+    .tier-option-link{text-decoration:none;color:inherit}
+    .tier-option-link:hover{background:#e8ecdf;border-top-color:var(--accent)}
+    .tier-option-link:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+    .tier-link-cta{grid-column:1/-1;font-size:13px;color:var(--ink);text-decoration:underline;margin-top:6px}
+    .access-check{display:flex!important;align-items:flex-start;gap:10px;font-size:14px;line-height:1.45;margin:0 0 18px!important;cursor:pointer}
     .access-check input[type="checkbox"]{display:inline-block;width:18px;height:18px;margin:2px 0 0;padding:0;flex:0 0 auto;accent-color:var(--accent)}
     .access-status-box{margin:0 0 22px;padding:16px 18px;border:1px solid var(--line);font-size:14px;line-height:1.6}
     .access-status-box.is-success{border-color:var(--accent);background:#e8ecdf}
@@ -21,6 +21,7 @@
     .access-fields button[disabled]{opacity:.55;cursor:not-allowed}
     .access-secondary{margin-top:20px}
   </style>
+  <script src="/assets/early-access.js?v=ladder1" defer></script>
 </head>
 <body>
   <header class="site-nav">
@@ -28,80 +29,86 @@
     <nav class="nav-links" aria-label="Main navigation">
       <a href="/vision.html">Our vision</a>
       <a href="/five-rungs.html">What you can build</a>
-      <a class="nav-invite" href="/early-access.html" aria-current="page">Apply for early access ↗</a>
+      <a class="nav-invite" href="/early-access.html" aria-current="page">Request early access ↗</a>
     </nav>
   </header>
 
   <main class="wrap access-main">
-    <section class="access-intro" id="starting-point">
-      <p class="eyebrow"><a href="/vision.html">Our vision</a> / Invited beta</p>
-      <h1>Apply for<br>early access.</h1>
-      <p class="lede">Seitiate is currently in invited beta. Tell us who you are and what you want to explore—from creative studios like Video Workbench and Still Desk to personal workspaces or partnership conversations. Once approved, we’ll email your personal link to set your password and sign in at <strong>seitiate.app</strong>.</p>
+    <section class="access-intro">
+      <p class="eyebrow"><a href="/vision.html">Our vision</a> / Your starting point</p>
+      <h1>Where would you<br>like to begin?</h1>
+      <p class="lede">A personal project, a shared endeavour, or an independent business. Choose the starting point that fits your ambitions. Your seity stays at the centre.</p>
     </section>
 
-    <section class="access-details" aria-labelledby="access-details-heading">
-      <div>
-        <p class="eyebrow">Direct application</p>
-        <h2 id="access-details-heading">One form for beta<br>and partnerships.</h2>
-        <p>Your request goes straight into our review queue. No payment is requested, and submitting this form is not a commitment to a plan.</p>
-        <p class="access-note">Interested in a partner room, OEM vertical, or custom venture collaboration? Check the partnership inquiry box on the form and share a short note—our team reviews every request directly.</p>
-      </div>
+    <form id="early-access-form" method="post" novalidate>
+      <fieldset class="access-tiers" id="starting-point">
+        <legend>Choose your starting point</legend>
+        <div class="tier-options">
+          <a class="tier-option tier-option-link" id="rung-personal-work" href="https://sakme.ai">
+            <span class="tier-name">Personal work</span>
+            <span class="tier-purpose">Your own work.</span>
+            <span class="tier-description">Develop ideas with an assistant grounded in your seity—your experience, judgment, taste, and standards.</span>
+            <span class="tier-link-cta">Continue on sakme.ai ↗</span>
+          </a>
 
-      <div class="access-fields">
-        <div id="access-status" class="access-status-box" role="status" aria-live="polite" hidden></div>
+          <label class="tier-option">
+            <input type="radio" name="starting_point" value="create_publish" checked required>
+            <span class="tier-name">Create &amp; publish</span>
+            <span class="tier-purpose">Collaborate and offer to an audience.</span>
+            <span class="tier-description">Work with others and share something of your own—from a course or channel to a specialist service.</span>
+          </label>
 
-        <form id="early-access-form" novalidate>
-          <label for="ea-name">Name <span>(required)</span></label>
+          <label class="tier-option">
+            <input type="radio" name="starting_point" value="build_business" required>
+            <span class="tier-name">Build &amp; partner</span>
+            <span class="tier-purpose">Build on the foundation or grow a business.</span>
+            <span class="tier-description">Use shared Seitiate infrastructure to build applications, independent businesses, or partner rooms for your own customers.</span>
+          </label>
+        </div>
+        <p class="access-note">Choose what fits your interests today. Personal work starts on <a href="https://sakme.ai">sakme.ai</a>; higher rungs and partnerships submit directly below. This is an expression of interest, not a purchase or a commitment to a plan.</p>
+      </fieldset>
+
+      <section class="access-details" aria-labelledby="access-details-heading">
+        <div>
+          <p class="eyebrow">A little about you</p>
+          <h2 id="access-details-heading">Let’s start with<br>what you have in mind.</h2>
+          <p>You don’t need a finished proposal. A few words about your work, offering, or partnership idea are enough. Your request goes directly into our review queue.</p>
+          <p class="access-note">No payment is requested. Once approved, we’ll email your personal link to set your password and sign in at <strong>seitiate.app</strong>.</p>
+        </div>
+
+        <div class="access-fields">
+          <div id="access-status" class="access-status-box" role="status" aria-live="polite" hidden></div>
+
+          <label for="ea-name">Your name <span>(required)</span></label>
           <input id="ea-name" name="display_name" type="text" required maxlength="255" autocomplete="name" placeholder="Your full name">
 
-          <label for="ea-email">Email <span>(required)</span></label>
+          <label for="ea-email">Your email <span>(required)</span></label>
           <input id="ea-email" name="email" type="email" required maxlength="255" autocomplete="email" placeholder="you@example.com">
 
           <label for="ea-org">Organization or project <span>(optional)</span></label>
-          <input id="ea-org" name="organization" type="text" maxlength="255" autocomplete="organization" placeholder="Studio, company, or independent project">
+          <input id="ea-org" name="organization" type="text" maxlength="255" autocomplete="organization" placeholder="Team, studio, company, or independent project">
 
           <label for="ea-role">Role <span>(optional)</span></label>
           <input id="ea-role" name="role" type="text" maxlength="255" placeholder="Creator, founder, researcher, engineer…">
 
-          <label for="ea-product">Primary space to explore <span>(required)</span></label>
-          <select id="ea-product" name="product" required>
-            <option value="video-workbench">Video Workbench — creative video studio (invited beta)</option>
-            <option value="still-desk">Still Desk — still-image workspace (early preview)</option>
-            <option value="platform">Seitiate+ Platform — personal workspaces &amp; partner discussions</option>
-          </select>
+          <label class="access-check">
+            <input id="ea-partnership" type="checkbox" name="partnership_inquiry" value="yes">
+            <span>Partnership inquiry — I’d like to discuss a partner room, OEM vertical, or custom venture</span>
+          </label>
 
-          <fieldset class="access-fieldset">
-            <legend>Additional spaces &amp; inquiries <span>(optional)</span></legend>
-            <label class="access-check">
-              <input type="checkbox" name="extra_space" value="video-workbench">
-              <span>Also interested in Video Workbench</span>
-            </label>
-            <label class="access-check">
-              <input type="checkbox" name="extra_space" value="still-desk">
-              <span>Also interested in Still Desk</span>
-            </label>
-            <label class="access-check">
-              <input type="checkbox" name="extra_space" value="platform">
-              <span>Also interested in Seitiate+ personal workspaces</span>
-            </label>
-            <label class="access-check">
-              <input id="ea-partnership" type="checkbox" name="partnership_inquiry" value="yes">
-              <span>Partnership inquiry — I’d like to discuss building a partner room or custom vertical</span>
-            </label>
-          </fieldset>
+          <label for="ea-use-case">What would you like to do with Seitiate? <span>(optional)</span></label>
+          <textarea id="ea-use-case" name="use_case" rows="5" maxlength="4000" placeholder="Share a few words about what you are creating, publishing, or building."></textarea>
 
-          <label for="ea-use-case">What are you building or exploring? <span>(optional)</span></label>
-          <textarea id="ea-use-case" name="use_case" rows="4" maxlength="4000" placeholder="Share a quick note about your workflow, creative projects, or partnership idea."></textarea>
+          <button id="ea-submit" class="access-send" type="submit" disabled>Request early access ↗</button>
 
-          <button id="ea-submit" class="access-send" type="submit">Apply for early access</button>
-        </form>
-
-        <div class="access-secondary">
-          <p class="access-note">Already have an invitation? <a href="https://seitiate.app/login">Sign in at seitiate.app →</a></p>
-          <p class="access-note">No payment is requested. <a href="/privacy.html#early-access">Privacy details</a>.</p>
+          <div class="access-secondary">
+            <p class="access-note">Already have an invitation? <a href="https://seitiate.app/login">Sign in at seitiate.app →</a></p>
+            <p class="access-note">No payment is requested. <a href="/privacy.html#early-access">Privacy details</a>.</p>
+          </div>
+          <noscript><p class="access-note">Please enable JavaScript to submit your early-access request directly to our review queue.</p></noscript>
         </div>
-      </div>
-    </section>
+      </section>
+    </form>
   </main>
 
   <footer class="wrap">
@@ -112,7 +119,5 @@
       <a href="/privacy.html">Privacy</a>
     </nav>
   </footer>
-
-  <script src="/assets/early-access.js?v=inline2" defer></script>
 </body>
 </html>
